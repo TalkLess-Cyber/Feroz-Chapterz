@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Feroz Chapterz | Tech Secrets & Cyber Insights</title>
+
+  <style>
+    body {
+      background: #0d1117;
+      color: #f0f6fc;
+      font-family: "Segoe UI", Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #161b22;
+      padding: 1rem 1.2rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo svg {
+      height: 40px;
+    }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 1rem;
+      margin: 0;
+      padding: 0;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: #f0f6fc;
+      font-weight: 500;
+      transition: color 0.3s;
+    }
+
+    nav a:hover {
+      color: #00bcd4;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 2rem 1rem;
+      background: linear-gradient(180deg, #161b22 0%, #0d1117 100%);
+    }
+
+    .hero span {
+      color: #00bcd4;
+    }
+
+    .content {
+      padding: 1.5rem;
+    }
+
+    h2 {
+      color: #00bcd4;
+      margin-top: 2rem;
+      border-bottom: 2px solid #00bcd4;
+      padding-bottom: 0.3rem;
+    }
+
+    #searchInput {
+      width: 100%;
+      padding: 0.8rem;
+      border: none;
+      border-radius: 5px;
+      margin-bottom: 1rem;
+      background: #161b22;
+      color: #f0f6fc;
+    }
+
+    .articles-grid article {
+      background: #1c2128;
+      margin: 1rem 0;
+      padding: 1rem;
+      border-radius: 5px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.3);
+      transition: transform 0.2s ease;
+    }
+
+    .articles-grid article:hover {
+      transform: scale(1.02);
+    }
+
+    .articles-grid a {
+      color: #00bcd4;
+      text-decoration: none;
+    }
+
+    footer {
+      text-align: center;
+      background: #161b22;
+      padding: 1rem;
+      color: #999;
+      margin-top: 2rem;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="logo">
+      <svg width="180" height="40" viewBox="0 0 180 40" xmlns="http://www.w3.org/2000/svg">
+        <text x="0" y="28" font-family="Segoe UI, Arial, sans-serif" font-size="24" fill="#f0f6fc" font-weight="700">
+          Feroz
+        </text>
+        <text x="85" y="28" font-family="Segoe UI, Arial, sans-serif" font-size="24" fill="#00bcd4" font-weight="700">
+          Chapterz
+        </text>
+        <line x1="0" y1="35" x2="180" y2="35" stroke="#00bcd4" stroke-width="2" opacity="0.6"/>
+      </svg>
+    </div>
+
+    <nav>
+      <ul>
+        <li><a href="#feroz">Feroz Picks</a></li>
+        <li><a href="#general">General</a></li>
+        <li><a href="#tips">Tips & Tricks</a></li>
+        <li><a href="#news">Cyber News</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <h1>Welcome to <span>Feroz Chapterz</span></h1>
+    <p>Your home for real-world tech secrets, tips & cyber insights 🔐</p>
+  </section>
+
+  <section class="content">
+    <input type="text" id="searchInput" placeholder="Search all articles..." />
+
+    <h2 id="feroz">🔥 Feroz Picks (From Admin)</h2>
+    <div id="ferozGrid" class="articles-grid">Loading...</div>
+
+    <h2 id="general">🧠 General</h2>
+    <div id="generalGrid" class="articles-grid">Loading...</div>
+
+    <h2 id="tips">🧩 Tips & Tricks</h2>
+    <div id="tipsGrid" class="articles-grid">Loading...</div>
+
+    <h2 id="news">🛡️ Cyber News</h2>
+    <div id="newsGrid" class="articles-grid">Loading...</div>
+  </section>
+
+  <audio id="bgMusic" loop autoplay>
+    <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_77ddaa6ad3.mp3?filename=ambient-music-loop-11157.mp3" type="audio/mpeg" />
+  </audio>
+
+  <footer>
+    <p>© 2025 Feroz Chapterz. All rights reserved.</p>
+  </footer>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import { getFirestore, collection, query, orderBy, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+    // 🧠 FIREBASE CONFIG
+    const firebaseConfig = {
+      apiKey: "AIzaSyAp_JVZrFUmrxLwOxEuxrPooJsqr7vrC0U",
+      authDomain: "feroz-chapterz.firebaseapp.com",
+      projectId: "feroz-chapterz",
+      storageBucket: "feroz-chapterz.firebasestorage.app",
+      messagingSenderId: "744918665983",
+      appId: "1:744918665983:web:577da324cc6437adbd1aca"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const ferozGrid = document.getElementById("ferozGrid");
+    const generalGrid = document.getElementById("generalGrid");
+    const tipsGrid = document.getElementById("tipsGrid");
+    const newsGrid = document.getElementById("newsGrid");
+    const searchInput = document.getElementById("searchInput");
+
+    const NEWS_API_KEY = "5d0c091022af465fbff2fefe9eca392f"; // Replace with your NewsAPI.org key
+
+    // 📰 Fetch Internet Articles
+    async function fetchArticles() {
+      try {
+        const [general, tips, news] = await Promise.all([
+          fetch(`https://newsapi.org/v2/top-headlines?category=technology&language=en&apiKey=${NEWS_API_KEY}`),
+          fetch(`https://newsapi.org/v2/everything?q=web+development+tips&language=en&apiKey=${NEWS_API_KEY}`),
+          fetch(`https://newsapi.org/v2/everything?q=cybersecurity+hacking&language=en&apiKey=${NEWS_API_KEY}`)
+        ]);
+
+        const genData = await general.json();
+        const tipsData = await tips.json();
+        const newsData = await news.json();
+
+        populateNews(genData.articles, generalGrid);
+        populateNews(tipsData.articles, tipsGrid);
+        populateNews(newsData.articles, newsGrid);
+      } catch (err) {
+        console.error("Failed to load news:", err);
+      }
+    }
+
+    function populateNews(articles, grid) {
+      grid.innerHTML = "";
+      articles.slice(0, 5).forEach(a => {
+        const div = document.createElement("article");
+        div.innerHTML = `
+          <h3>${a.title}</h3>
+          <p>${a.description || "No summary available."}</p>
+          <a href="${a.url}" target="_blank">Read more →</a>
+        `;
+        div.dataset.text = (a.title + a.description).toLowerCase();
+        grid.appendChild(div);
+      });
+    }
+
+    // 🧾 Feroz Picks from Firebase
+    const q = query(collection(db, "articles"), orderBy("createdAt", "desc"));
+    onSnapshot(q, snapshot => {
+      ferozGrid.innerHTML = "";
+      snapshot.forEach(doc => {
+        const d = doc.data();
+        const article = document.createElement("article");
+        article.innerHTML = `<h3>${d.title}</h3><p>${d.content}</p>`;
+        article.dataset.text = (d.title + d.content).toLowerCase();
+        ferozGrid.appendChild(article);
+      });
+    });
+
+    // 🔍 Search
+    searchInput.addEventListener("input", () => {
+      const term = searchInput.value.toLowerCase();
+      document.querySelectorAll(".articles-grid article").forEach(a => {
+        a.style.display = a.dataset.text.includes(term) ? "block" : "none";
+      });
+    });
+
+    // 🔄 Auto-refresh news every 10 min
+    fetchArticles();
+    setInterval(fetchArticles, 600000);
+  </script>
+</body>
+</html>
